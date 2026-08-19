@@ -19,6 +19,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { RenameDialog } from "@/components/ui/rename-dialog";
 import {
   ArrowUpRight,
@@ -105,6 +106,7 @@ import {
   sessionLastViewedAtAtom,
   settingsOpenAtom,
   settingsSectionAtom,
+  skipDeleteSessionConfirmAtom,
   SIDEBAR_DEFAULT_WIDTH,
   type CloudSection,
   cloudSectionAtom,
@@ -1313,6 +1315,11 @@ function SidebarSessionsSection() {
     sessionId: string;
     initial: string;
   } | null>(null);
+  const [deleteTarget, setDeleteTarget] =
+    useState<MainSessionRecordPayload | null>(null);
+  const [skipDeleteConfirm, setSkipDeleteConfirm] = useAtom(
+    skipDeleteSessionConfirmAtom,
+  );
   const setLastViewedMap = useSetAtom(sessionLastViewedAtAtom);
 
   // Mark a session read when you leave it (selection moves away). This covers
@@ -1431,17 +1438,14 @@ function SidebarSessionsSection() {
 
   const handleRequestDelete = useCallback(
     (s: MainSessionRecordPayload) => {
-      const label = s.title?.trim() || "Untitled session";
-      if (
-        !window.confirm(
-          `Delete '${label}'?\n\nThis permanently deletes the session and its history. This cannot be undone.`,
-        )
-      ) {
+      // The user opted out of the prompt — delete straight through.
+      if (skipDeleteConfirm) {
+        void handleDelete(s.session_id);
         return;
       }
-      void handleDelete(s.session_id);
+      setDeleteTarget(s);
     },
-    [handleDelete],
+    [handleDelete, skipDeleteConfirm],
   );
   const handleRequestRename = useCallback(
     (s: MainSessionRecordPayload) =>
@@ -1517,6 +1521,29 @@ function SidebarSessionsSection() {
         open={!!renameTarget}
         placeholder="Session name"
         title="Rename session"
+      />
+
+      <ConfirmDialog
+        confirmLabel="Delete"
+        description={
+          deleteTarget
+            ? `Delete '${deleteTarget.title?.trim() || "Untitled session"}'? This permanently deletes the session and its history. This cannot be undone.`
+            : undefined
+        }
+        destructive
+        dontShowAgainLabel="Don't show this again"
+        onConfirm={(dontShowAgain) => {
+          if (deleteTarget) {
+            if (dontShowAgain) setSkipDeleteConfirm(true);
+            void handleDelete(deleteTarget.session_id);
+          }
+          setDeleteTarget(null);
+        }}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        open={!!deleteTarget}
+        title="Delete session"
       />
     </div>
   );
@@ -1722,7 +1749,7 @@ const SessionRow = memo(function SessionRow({
       )}
     >
       <button
-        className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-md pr-7 pl-2 text-left"
+        className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-md pr-7 pl-4 text-left"
         onClick={() => void handleOpen()}
         title={label}
         type="button"
@@ -1731,11 +1758,18 @@ const SessionRow = memo(function SessionRow({
           aria-hidden
           className={cn(
             "size-2 shrink-0 rounded-full",
-            // A solid blue dot marks a session with new activity you haven't
-            // looked at yet (completed but not viewed); hollow means seen/idle.
-            unread ? "bg-blue-500" : "border border-muted-foreground/40",
+            // Orange while the session is actively running, then a solid blue
+            // dot for new activity you haven't looked at yet (completed but not
+            // viewed); hollow means seen/idle.
+            running
+              ? "bg-orange-500"
+              : unread
+                ? "bg-blue-500"
+                : "border border-muted-foreground/40",
           )}
-          title={unread ? "New activity" : undefined}
+          title={
+            running ? "Running" : unread ? "New activity" : undefined
+          }
         />
         <span className="flex-1 truncate">{label}</span>
       </button>

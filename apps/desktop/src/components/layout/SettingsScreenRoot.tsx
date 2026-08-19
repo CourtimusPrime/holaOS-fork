@@ -25,6 +25,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AuthPanel } from "@/components/auth/AuthPanel";
 import {
   cloudModeEnabledAtom,
+  skipDeleteSessionConfirmAtom,
 } from "@/components/layout/shell/state/ui";
 import { BillingSettingsPanel } from "@/components/billing/BillingSettingsPanel";
 import { ChannelsPane } from "@/components/panes/ChannelsPane";
@@ -290,6 +291,9 @@ export function SettingsScreenRoot({
   submissionsFocusId = null,
 }: SettingsScreenRootProps) {
   const displayAppVersion = appVersion.trim() || "Unavailable";
+  const [skipDeleteSessionConfirm, setSkipDeleteSessionConfirm] = useAtom(
+    skipDeleteSessionConfirmAtom,
+  );
   const [diagnosticsExportState, setDiagnosticsExportState] = useState<{
     status: "idle" | "exporting" | "success" | "error";
     message: string;
@@ -537,6 +541,17 @@ export function SettingsScreenRoot({
                   description="Get system alerts when reminders fire and tasks complete. Click an alert to jump to the workspace."
                   checked={desktopNotificationsEnabled}
                   onCheckedChange={onDesktopNotificationsChange}
+                />
+              </SettingsCard>
+            </SettingsSection>
+
+            <SettingsSection title="Behavior">
+              <SettingsCard>
+                <SettingsToggle
+                  label="Confirm before deleting sessions"
+                  description="Ask for confirmation before permanently deleting a session. Turn off (or tick 'Don't show this again' in the prompt) to delete without a dialog."
+                  checked={!skipDeleteSessionConfirm}
+                  onCheckedChange={(on) => setSkipDeleteSessionConfirm(!on)}
                 />
               </SettingsCard>
             </SettingsSection>

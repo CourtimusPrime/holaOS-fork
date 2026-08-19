@@ -555,6 +555,17 @@ export const collapsedSessionGroupsAtom = atomWithStorage<string[]>(
   [],
 );
 
+/**
+ * Suppress the "delete session" confirmation dialog. Set when the user ticks
+ * "Don't show this again" in that dialog; once true, deletes fire straight
+ * through without a prompt. Persisted so the choice survives reloads. Reset it
+ * from Settings if you want the confirmation back.
+ */
+export const skipDeleteSessionConfirmAtom = atomWithStorage(
+  "holaboss-skip-delete-session-confirm-v1",
+  false,
+);
+
 
 /**
  * Prefill request driven from outside the chat panel (e.g. the Automations

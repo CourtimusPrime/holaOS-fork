@@ -1731,11 +1731,18 @@ const SessionRow = memo(function SessionRow({
           aria-hidden
           className={cn(
             "size-2 shrink-0 rounded-full",
-            // A solid blue dot marks a session with new activity you haven't
-            // looked at yet (completed but not viewed); hollow means seen/idle.
-            unread ? "bg-blue-500" : "border border-muted-foreground/40",
+            // Orange while the session is actively running, then a solid blue
+            // dot for new activity you haven't looked at yet (completed but not
+            // viewed); hollow means seen/idle.
+            running
+              ? "bg-orange-500"
+              : unread
+                ? "bg-blue-500"
+                : "border border-muted-foreground/40",
           )}
-          title={unread ? "New activity" : undefined}
+          title={
+            running ? "Running" : unread ? "New activity" : undefined
+          }
         />
         <span className="flex-1 truncate">{label}</span>
       </button>

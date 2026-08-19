@@ -1722,7 +1722,7 @@ const SessionRow = memo(function SessionRow({
       )}
     >
       <button
-        className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-md pr-7 pl-2 text-left"
+        className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-md pr-7 pl-4 text-left"
         onClick={() => void handleOpen()}
         title={label}
         type="button"
